@@ -1,4 +1,4 @@
-# ntrxi — The Ultimate Minecraft Hub & Free Hosting Index
+# ntrxi — The Ultimate Minecraft Hub & Free Minecraft Hosting List
 
 ## Minecraft Utility Coverage
 
