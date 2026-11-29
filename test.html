@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ntrxi - Minecraft Hosting Index</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0a0b0d;
+            --surface-card: #121418;
+            --surface-card-hover: #181b22;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(139, 92, 246, 0.3);
+            --text-main: #ecebe4;
+            --text-muted: #8e939d;
+            
+            --accent-violet: #8b5cf6;
+            --accent-indigo: #6366f1;
+            --accent-pill: #ecebe4;
+            --accent-pill-text: #0a0b0d;
+            
+            --font-display: 'Space Grotesk', -apple-system, sans-serif;
+            --font-body: 'Inter', -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grain-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 99;
+            opacity: 0.04;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .hero-section {
+            padding: 16px;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-card {
+            position: relative;
+            width: 100%;
+            min-height: 380px;
+            border-radius: 28px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 40px 40px 40px;
+            border: 1px solid var(--border-color);
+            background: 
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.25) 0%, rgba(10, 11, 13, 0.95) 65%),
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.2) 0%, rgba(10, 11, 13, 0.95) 70%),
+                var(--surface-card);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .nav-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .nav-pill {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            padding: 10px 32px;
+            border-radius: 999px;
+            background: rgba(18, 20, 24, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .nav-pill a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 400;
+            opacity: 0.8;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-pill a:hover, .nav-pill a.active {
+            opacity: 1;
+            transform: translateY(-1px);
+        }
+
+        .search-hero-content {
+            max-width: 720px;
+            margin: 30px auto 0;
+            text-align: center;
+            z-index: 5;
+            width: 100%;
+        }
+
+        .brand-heading {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+
+        .brand-heading span {
+            color: var(--accent-violet);
+            font-weight: 300;
+        }
+
+        .hero-subtext {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 28px;
+            font-weight: 300;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 16px 24px;
+            padding-right: 50px;
+            font-size: 0.95rem;
+            font-family: var(--font-body);
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(18, 20, 24, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-violet);
+            background: rgba(18, 20, 24, 0.9);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.25);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .controls-container {
+            max-width: 1280px;
+            margin: 32px auto 0;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .controls-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .control-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .pill-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: var(--font-body);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pill-btn:hover {
+            color: var(--text-main);
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .pill-btn.active {
+            background: var(--accent-pill);
+            color: var(--accent-pill-text);
+            border-color: var(--accent-pill);
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(236, 235, 228, 0.2);
+        }
+
+        .content-container {
+            max-width: 1280px;
+            margin: 28px auto 60px;
+            padding: 0 20px;
+            width: 100%;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-count {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            padding-left: 4px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .host-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .host-card:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-4px);
+            background: var(--surface-card-hover);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(139, 92, 246, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+            gap: 12px;
+        }
+
+        .host-name {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .badge-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .type-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .badge-web {
+            background: rgba(139, 92, 246, 0.15);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .badge-self {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .badge-free {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .badge-paid {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .specs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .spec-label {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spec-value {
+            font-weight: 600;
+            font-family: monospace;
+            color: var(--text-main);
+        }
+
+        .cpu-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cpu-text {
+            color: var(--text-main);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 40px 20px;
+            background: var(--bg-dark);
+            margin-top: auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-main);
+        }
+
+        .copyright {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .ico {
+            width: 1em;
+            height: 1em;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vertical-align: -0.125em;
+            flex-shrink: 0;
+        }
+        i[data-icon] { display: inline-flex; align-items: center; font-style: normal; }
+        .control-label { display: inline-flex; align-items: center; gap: 6px; }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .feat-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+        .feat-yes { background: rgba(34, 197, 94, 0.12); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+        .feat-no { background: rgba(239, 68, 68, 0.12); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
+        .feat-host { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3); }
+
+        .plans {
+            margin-bottom: 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            overflow: hidden;
+        }
+        .plans summary {
+            cursor: pointer;
+            list-style: none;
+            padding: 10px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .plans summary::-webkit-details-marker { display: none; }
+        .plans summary::after { content: '+'; margin-left: auto; color: var(--text-muted); font-size: 1rem; }
+        .plans[open] summary::after { content: '\2212'; }
+        .plan-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.8rem;
+        }
+        .plan-name { font-weight: 600; color: var(--text-main); }
+        .plan-desc { color: var(--text-muted); margin-top: 2px; font-size: 0.75rem; line-height: 1.35; }
+        .plan-price { font-family: monospace; font-weight: 600; color: #fbbf24; text-align: right; white-space: nowrap; }
+        .plans-note { padding: 8px 14px 12px; font-size: 0.7rem; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.05); }
+
+        @media (max-width: 850px) {
+            .hero-card { padding: 20px 20px 32px 20px; }
+            .controls-card { flex-direction: column; align-items: stretch; }
+            .control-group { flex-direction: column; align-items: flex-start; }
+            .nav-pill { gap: 16px; padding: 8px 20px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grain-overlay"></div>
+
+    <header class="hero-section">
+        <div class="hero-card">
+            <div class="nav-wrapper">
+                <nav class="nav-pill">
+                    <a href="https://anormendonca.github.io/x/minecraft.html">Home</a>
+                    <a href="https://discord.com/invite/b67X2Gdkw7/" target="_blank">Support</a>
+                </nav>
+            </div>
+
+            <div class="search-hero-content">
+                <h1 class="brand-heading">Hosting Index<span>*</span></h1>
+                <p class="hero-subtext">Compare Minecraft server hosts, cloud VPS platforms, reverse proxies, and self-hosting tools.</p>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search hosts, CPUs, or tunneling tools..." oninput="handleSearch()">
+                    <i data-icon="search" class="search-icon"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="controls-container">
+        <div class="controls-card">
+            <div class="control-group">
+                <span class="control-label"><i data-icon="tag"></i> Pricing</span>
+                <div class="pill-group" id="pricingGroup">
+                    <button class="pill-btn active" onclick="filterPricing('all', this)">All</button>
+                    <button class="pill-btn" onclick="filterPricing('free', this)">Free</button>
+                    <button class="pill-btn" onclick="filterPricing('paid', this)">Paid</button>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <span class="control-label"><i data-icon="filter"></i> Category</span>
+                <div class="pill-group" id="categoryGroup">
+                    <button class="pill-btn active" onclick="filterType('all', this)">All Types</button>
+                    <button class="pill-btn" onclick="filterType('web', this)">Web Hosting</button>
+                    <button class="pill-btn" onclick="filterType('self', this)">Self-Hosting & Tools</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <span class="control-label"><i data-icon="check"></i> Features</span>
+                <div class="pill-group" id="featureGroup">
+                    <button class="pill-btn" id="btnCracked" onclick="toggleFeature('cracked', this)"><i data-icon="unlock"></i> Cracked</button>
+                    <button class="pill-btn" id="btn247" onclick="toggleFeature('always247', this)"><i data-icon="clock"></i> 24/7</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <span class="control-label"><i data-icon="sort"></i> Sort By</span>
+                <div class="pill-group" id="sortGroup">
+                    <button class="pill-btn active" onclick="sortData('default', this)">Default</button>
+                    <button class="pill-btn" onclick="sortData('ram-desc', this)">RAM (High → Low)</button>
+                    <button class="pill-btn" onclick="sortData('ram-asc', this)">RAM (Low → High)</button>
+                    <button class="pill-btn" onclick="sortData('name', this)">Name (A → Z)</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="content-container">
+        <div id="result-count" class="result-count"></div>
+        <div id="host-list" class="grid"></div>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://anormendonca.github.io/x/minecraft.html">Home</a>
+                <a href="https://discord.com/invite/b67X2Gdkw7/" target="_blank">Discord Support</a>
+            </div>
+            <div class="copyright">
+                &copy; 2026 ntrxi Index. All rights reserved. Not affiliated with Mojang AB.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    const masterList = [
+        // --- WEB HOSTING (Turnkey Minecraft Panel Hosts) --- 
+        { name: "FalixNodes", ram: 4.0, storage: "10 GB", cpu: "AMD Ryzen 9 9950X3D", power: 5, type: "web" },
+        { name: "Tick Hosting", ram: 8.0, storage: "15 GB", cpu: "AMD EPYC 4585PX", power: 5, type: "web" },
+        { name: "MagmaNode", ram: 2.5, storage: "5 GB", cpu: "AMD Ryzen 9 7950X3D", power: 5, type: "web" },
+        { name: "MineStrator", ram: 4.0, storage: "8 GB", cpu: "Intel Xeon Gold 6230R", power: 5, type: "web" },
+        { name: "Freezehost", ram: 2.0, storage: "10 GB", cpu: "Intel Xeon E5-2673 v3", power: 2, type: "web", displayRam: "2+ GB" },
+        { name: "MCServerHost", ram: 4.0, storage: "10 GB", cpu: "AMD Ryzen 9 7950X3D", power: 5, type: "web" },
+        { name: "FreeGameHost", ram: 4.0, storage: "6 GB", cpu: "Xeon Gold 6148 / Epyc 7351P", power: 3, type: "web" },
+        { name: "Zampto", ram: 8.0, storage: "10 GB", cpu: "Intel Xeon E5-2680 v4", power: 3, type: "web" },
+        { name: "Play Hosting", ram: 3.0, storage: "10 GB", cpu: "AMD Ryzen 7800X3D", power: 5, type: "web" },
+        { name: "CloudCode", ram: 6.0, storage: "20 GB", cpu: "AMD Ryzen 9 7900X", power: 4, type: "web" },
+        { name: "OuiHeberg", ram: 8.0, storage: "2 GB", cpu: "Intel Xeon Gold 6148", power: 4, type: "web" },
+        { name: "MooNodes", ram: 6.0, storage: "30 GB", cpu: "AMD Ryzen Shared", power: 3, type: "web" },
+        { name: "Eternal Zero", ram: 6.0, storage: "20 GB", cpu: "AMD Ryzen 9 Series", power: 4, type: "web" },
+        { name: "PowerupStack", ram: 3.0, storage: "4 GB", cpu: "Shared 2 vCPU", power: 3, type: "web" },
+        { name: "Aternos", ram: 2.6, storage: "4 GB", cpu: "Shared Cloud CPU", power: 1, type: "web" },
+        { name: "Minefort", ram: 2.0, storage: "Unlimited", cpu: "Shared Intel Xeon", power: 1, type: "web" },
+        { name: "FreeMcServer.net", ram: 1.7, storage: "10 GB", cpu: "AMD Ryzen 7 PRO 8700GE", power: 3, type: "web" },
+        { name: "Minehut", ram: 1.0, storage: "Unlimited", cpu: "AMD EPYC 7443P", power: 2, type: "web" },
+        { name: "Hosting Mit Herz", ram: 4.0, storage: "30 GB", cpu: "Intel Xeon Gold", power: 2, type: "web" },
+        { name: "Seedloaf", ram: 4.0, storage: "8 GB", cpu: "AMD Ryzen 9 5950X", power: 4, type: "web" },
+        { name: "VibeGames", ram: 4.0, storage: "20 GB", cpu: "AMD Ryzen 9 7900", power: 4, type: "web" },
+        { name: "HidenCloud", ram: 3.0, storage: "15 GB", cpu: "Ampere Altra ARM64", power: 3, type: "web" },
+        { name: "GratisServer.nu", ram: 1.5, storage: "5 GB", cpu: "AMD Ryzen 9 7950X3D", power: 5, type: "web" },
+        { name: "MineKeep", ram: 2.0, storage: "10 GB", cpu: "Shared Cloud VM", power: 2, type: "web" },
+        { name: "AxentHost", ram: 2.0, storage: "5 GB", cpu: "DDR5 Shared Node", power: 2, type: "web" },
+        { name: "BBN Hosting", ram: 2.0, storage: "2.5 GB", cpu: "Ryzen 9 7945HX", power: 4, type: "web" },
+        { name: "SneakyHub", ram: 2.0, storage: "10 GB", cpu: "AMD Ryzen 9 5950X", power: 4, type: "web" },
+        { name: "Optiklink", ram: 1.0, storage: "4 GB", cpu: "Intel i9-12900K", power: 4, type: "web" },
+        { name: "Host2Play", ram: 3.0, storage: "2 GB", cpu: "Intel Core i9", power: 3, type: "web" },
+        { name: "Galactiq", ram: 3.0, storage: "10 GB", cpu: "Intel Xeon", power: 1, type: "web" },
+        { name: "LokaHosting", ram: 2.0, storage: "10 GB", cpu: "Intel i7-6700K", power: 2, type: "web" },
+        { name: "Server.pro", ram: 1.0, storage: "5 GB", cpu: "AMD EPYC 7351P", power: 2, type: "web" },
+        { name: "Playtime Hosting", ram: 4.0, storage: "10 GB", cpu: "AMD Ryzen 9 5950X", power: 4, type: "web" },
+        { name: "Blockhead Host", ram: 4.0, storage: "15 GB", cpu: "Intel i9-13900K", power: 5, type: "web" },
+        { name: "Cozy MC", ram: 6.0, storage: "20 GB", cpu: "AMD Ryzen Shared", power: 3, type: "web" },
+        { name: "Novacore", ram: 2.0, storage: "10 GB", cpu: "Shared Ryzen Node", power: 3, type: "web" },
+        { name: "StormNodes", ram: 2.0, storage: "5 GB", cpu: "Ryzen 9 5950X", power: 4, type: "web" },
+        { name: "MCServerHost Villager", ram: 3.0, storage: "10 GB", cpu: "Intel Multi-Core Standard", power: 2, type: "web" },
+        { name: "CreeperCloud", ram: 2.0, storage: "2 GB", cpu: "AMD EPYC 7401P", power: 2, type: "web" },
+        { name: "Nether.Host", ram: 2.0, storage: "10 GB", cpu: "AMD Ryzen 3 3300X", power: 2, type: "web" },
+        { name: "SliceHosting", ram: 4.0, storage: "8 GB", cpu: "AMD Ryzen 9 3900", power: 4, type: "web" },
+        { name: "FPS.ms", ram: 4.0, storage: "5 GB", cpu: "Intel i9-9900K", power: 4, type: "web" },
+        { name: "ServerTux", ram: 1.0, storage: "30 GB", cpu: "AMD Ryzen 5950X", power: 4, type: "web" },
+        { name: "DataHosting", ram: 1.0, storage: "1 GB", cpu: "Intel Xeon E5-2670", power: 1, type: "web" },
+        { name: "ScarceHosting", ram: 1.5, storage: "2 GB", cpu: "Intel Shared", power: 1, type: "web" },
+        { name: "EUGameHosting", ram: 2.0, storage: "Unlimited", cpu: "Intel i9-13900K", power: 5, type: "web" },
+        { name: "Zoned.rip", ram: 4.0, storage: "10 GB", cpu: "Shared Cloud Node", power: 3, type: "web" },
+        { name: "Attoric", ram: 1.0, storage: "5 GB", cpu: "AMD Ryzen 7000 Series", power: 4, type: "web" },
+        { name: "Campfire", ram: 2.0, storage: "10 GB", cpu: "Intel i7-10700K", power: 3, type: "web" },
+        { name: "BlastNodes", ram: 2.0, storage: "5 GB", cpu: "Intel Xeon E5-1650 v4", power: 2, type: "web" },
+        { name: "Alysio", ram: 4.0, storage: "10 GB", cpu: "AMD Ryzen 9 5900X", power: 4, type: "web" },
+        { name: "Sparked Host Free", ram: 1.0, storage: "5 GB NVMe", cpu: "AMD Ryzen 9 7900X", power: 4, type: "web" },
+        { name: "HypeHost", ram: 2.0, storage: "10 GB", cpu: "AMD Ryzen 7 3700X", power: 3, type: "web" },
+        { name: "VaporNodes", ram: 2.0, storage: "5 GB", cpu: "Intel i9-9900K", power: 4, type: "web" },
+        { name: "OxygenNodes", ram: 3.0, storage: "8 GB", cpu: "AMD EPYC 7002", power: 3, type: "web" },
+        { name: "SkateNode", ram: 1.5, storage: "5 GB", cpu: "Intel Xeon Gold", power: 2, type: "web" },
+        { name: "VertexNodes", ram: 2.0, storage: "10 GB", cpu: "AMD Ryzen 9 3900X", power: 4, type: "web" },
+        { name: "AriaNodes", ram: 2.0, storage: "5 GB", cpu: "Intel Xeon E5", power: 1, type: "web" },
+        { name: "FreeMinecraftHost", ram: 4.0, storage: "10 GB", cpu: "AMD Ryzen 9 Series", power: 4, type: "web" },
+        { name: "ServerDen", ram: 3.0, storage: "10 GB", cpu: "Shared Ryzen Node", power: 3, type: "web" },
+        { name: "ScaleCube Free", ram: 6.0, storage: "10 GB", cpu: "Intel Xeon Gold", power: 3, type: "web" },
+        { name: "Godlike Host Free", ram: 1.0, storage: "10 GB", cpu: "AMD Ryzen 9 9950X3D", power: 4, type: "web" },
+        { name: "CornerHost", ram: 3.0, storage: "8 GB", cpu: "Shared AMD Ryzen", power: 3, type: "web" },
+        { name: "Hokus Hosting", ram: 2.0, storage: "10 GB", cpu: "AMD Ryzen 9 5950X", power: 4, type: "web" },
+        { name: "EndermanHost", ram: 2.0, storage: "8 GB", cpu: "AMD EPYC", power: 3, type: "web" },
+        { name: "BorneaServer", ram: 3.0, storage: "10 GB", cpu: "Intel Xeon", power: 3, type: "web" },
+        { name: "Wispbyte", ram: 1.0, storage: "Check site", cpu: "Shared Node", power: 3, type: "web", displayRam: "Varies" },
+        { name: "Katabump", ram: 1.0, storage: "Check site", cpu: "Shared Node", power: 3, type: "web", displayRam: "Varies" },
+        { name: "Bot-Hosting.net", ram: 1.0, storage: "Check site", cpu: "Shared Node", power: 2, type: "web", displayRam: "Varies" },
+        { name: "Sillydev", ram: 1.0, storage: "Check site", cpu: "Shared Node", power: 3, type: "web", displayRam: "Varies" },
+        { name: "FreeMcHosting", ram: 4.0, storage: "24.41 GB", cpu: "Intel Xeon E5-2650 v2 / Shared", power: 3, type: "web" },
+        { name: "AcoreZero", ram: 9.0, storage: "20 GB", cpu: "AMD Ryzen / 300%", power: 4, type: "web" },
+        { name: "IceHost", ram: 4.0, storage: "5 GB", cpu: "Intel Xeon / 150%", power: 3, type: "web" },
+        { name: "SwiftServers", ram: 2.0, storage: "10 GB", cpu: "Intel Xeon / 125%", power: 4, type: "web" },
+        { name: "Severoo", ram: 6.0, storage: "15 GB", cpu: "Xeon W 2295 / Epyc 7351p", power: 4, type: "web" },
+        { name: "MineNode", ram: 5.0, storage: "10 GB", cpu: "Shared Ryzen / 250%", power: 3, type: "web" },
+        { name: "Gaming4Free", ram: 2.5, storage: "4.9 GB", cpu: "Shared CPU / 100%", power: 3, type: "web" },
+
+        // --- PAID MANAGED MINECRAFT HOSTING ---
+        { name: "BisectHosting", ram: 32.0, storage: "Unlimited NVMe", cpu: "Modern Ryzen nodes", power: 5, type: "web", pricing: "paid", displayRam: "Per-GB",
+          plans: [{ n: "Budget", d: "Per-GB RAM, shared slots", p: "~$3.25/GB" }, { n: "Premium", d: "Per-GB RAM, dedicated IP, daily backups", p: "~$4.99/GB" }] },
+        { name: "Apex Hosting", ram: 32.0, storage: "NVMe RAID 1", cpu: "AMD Ryzen 9 7950X", power: 5, type: "web", pricing: "paid", displayRam: "Per-GB",
+          plans: [{ n: "1 GB", d: "Entry plan, Java or Bedrock", p: "$3.99/mo" }, { n: "4 GB", d: "Standard multiplayer server", p: "~$14.99/mo" }] },
+        { name: "Shockbyte", ram: 32.0, storage: "NVMe", cpu: "AMD EPYC 4464P", power: 4, type: "web", pricing: "paid", displayRam: "Per-GB", cracked: true,
+          plans: [{ n: "Budget", d: "Entry-level plans", p: "from $1.99/mo" }] },
+        { name: "PebbleHost", ram: 32.0, storage: "NVMe", cpu: "Modern Ryzen nodes", power: 5, type: "web", pricing: "paid", displayRam: "Per-GB",
+          plans: [{ n: "Budget", d: "Per-GB RAM", p: "$1/GB" }, { n: "Premium", d: "Per-GB RAM, hourly backups", p: "$2.25/GB" }] },
+        { name: "Sparked Host", ram: 32.0, storage: "NVMe", cpu: "Up to Ryzen 9 9900X", power: 5, type: "web", pricing: "paid", displayRam: "Per-GB", cracked: true,
+          plans: [{ n: "Budget", d: "Entry hardware", p: "$1/GB" }, { n: "Enterprise", d: "Faster hardware", p: "$2.59/GB" }] },
+        { name: "ScalaCube", ram: 32.0, storage: "NVMe", cpu: "Ryzen 9 9950X3D", power: 4, type: "web", pricing: "paid", displayRam: "Per-GB", cracked: true,
+          plans: [{ n: "RAM-based plans", d: "Pick your RAM size", p: "See site" }] },
+        { name: "Nodecraft", ram: 32.0, storage: "NVMe", cpu: "Dedicated game nodes", power: 4, type: "web", pricing: "paid", displayRam: "Per-GB",
+          plans: [{ n: "Per-GB plans", d: "27 locations, 7-day refund", p: "from ~$2.98/GB" }] },
+        { name: "HostHavoc", ram: 32.0, storage: "Plan-based", cpu: "Modern Ryzen nodes", power: 5, type: "web", pricing: "paid", displayRam: "Per-GB" },
+        { name: "Akliz", ram: 32.0, storage: "Plan-based", cpu: "Dedicated game nodes", power: 4, type: "web", pricing: "paid", displayRam: "Per-GB" },
+        { name: "Kinetic Hosting", ram: 32.0, storage: "Plan-based", cpu: "Modern Ryzen nodes", power: 4, type: "web", pricing: "paid", displayRam: "Per-GB" },
+        { name: "GGServers", ram: 32.0, storage: "SSD", cpu: "3.2-4 GHz CPU", power: 3, type: "web", pricing: "paid", displayRam: "10 tiers",
+          plans: [{ n: "Standard", d: "Ten RAM tiers", p: "See site" }] },
+
+        // --- SELF-HOSTING, VPS & ADVANCED TOOLS (Category: self) ---
+        // Cloud VPS / Infrastructure (Moved to Self-Hosting due to manual setup setup requirements)
+        { name: "Oracle Cloud ARM", ram: 24.0, storage: "200 GB", cpu: "ARM Ampere A1 (4 Core)", power: 5, type: "self" },
+        { name: "Oracle Cloud AMD", ram: 1.0, storage: "50 GB", cpu: "AMD EPYC 7551", power: 3, type: "self" },
+        { name: "Github Codespaces", ram: 16.0, storage: "32 GB", cpu: "Azure Standard VM", power: 3, type: "self" },
+        { name: "Google Colab", ram: 12.0, storage: "100 GB", cpu: "Google Cloud E2", power: 3, type: "self" },
+        { name: "Serv00 (FreeBSD shell)", ram: 0.5, storage: "3 GB", cpu: "Shared FreeBSD Core", power: 2, type: "self" },
+        { name: "GCP Always Free Tier", ram: 1.0, storage: "30 GB", cpu: "Google Cloud E2 Shared", power: 2, type: "self" },
+        { name: "Hetzner Cloud", ram: 32.0, storage: "Plan-based", cpu: "AMD EPYC / Intel / Ampere ARM", power: 5, type: "self", pricing: "paid", displayRam: "Any size", cracked: true,
+          plans: [{ n: "Cloud VPS", d: "Shared or dedicated vCPU, x86 or ARM", p: "See site" }] },
+        { name: "OVHcloud VPS", ram: 32.0, storage: "Plan-based", cpu: "Shared / Dedicated vCores", power: 4, type: "self", pricing: "paid", displayRam: "Any size", cracked: true,
+          plans: [{ n: "VPS range", d: "Several VPS tiers with unmetered traffic", p: "See site" }] },
+        { name: "DigitalOcean Droplets", ram: 32.0, storage: "Plan-based", cpu: "Shared / Dedicated vCPU", power: 4, type: "self", pricing: "paid", displayRam: "Any size", cracked: true,
+          plans: [{ n: "Droplets", d: "Basic and CPU-optimized sizes", p: "See site" }] },
+        { name: "Vultr High Frequency", ram: 32.0, storage: "Plan-based", cpu: "High-frequency vCPU", power: 5, type: "self", pricing: "paid", displayRam: "Any size", cracked: true,
+          plans: [{ n: "High Frequency", d: "NVMe, high clock speed", p: "See site" }] },
+        { name: "Hostinger (Minecraft VPS)", ram: 32.0, storage: "50-400 GB NVMe", cpu: "AMD EPYC (KVM VPS)", power: 4, type: "self", pricing: "paid", displayRam: "4-32 GB", cracked: true,
+          plans: [{ n: "Game Panel 1", d: "4 GB RAM, 1 vCPU, 50 GB NVMe", p: "~$4.99/mo" }] },
+
+        // Native Local Hosting & Tunneling Tools
+        { name: "e4mc", ram: 999, storage: "Local", cpu: "User CPU", power: 5, type: "self", displayRam: "Your PC" },
+        { name: "Essential Mod", ram: 999, storage: "Local", cpu: "User CPU", power: 5, type: "self", displayRam: "Your PC" },
+        { name: "World Host", ram: 999, storage: "Local", cpu: "User CPU", power: 4, type: "self", displayRam: "Your PC" },
+        { name: "Minekube Connect", ram: 999, storage: "Local", cpu: "User CPU", power: 5, type: "self", displayRam: "Your PC" },
+        { name: "Luna", ram: 999, storage: "Local", cpu: "User CPU", power: 3, type: "self", displayRam: "Your PC" },
+        { name: "Feather Launcher", ram: 999, storage: "Local", cpu: "User CPU", power: 4, type: "self", displayRam: "Your PC" },
+        { name: "LabyMod Share", ram: 999, storage: "Local", cpu: "User CPU", power: 3, type: "self", displayRam: "Your PC" },
+        { name: "Playit.gg", ram: 0.1, storage: "N/A", cpu: "Tunnel", power: 5, type: "self", displayRam: "Tunnel Only" },
+        { name: "Pinggy", ram: 0.1, storage: "N/A", cpu: "TCP Tunnel", power: 4, type: "self", displayRam: "Tunnel Only" },
+        { name: "Ngrok", ram: 0.1, storage: "N/A", cpu: "TCP Tunnel", power: 4, type: "self", displayRam: "Tunnel Only" },
+        { name: "Portmap.io", ram: 0.1, storage: "N/A", cpu: "OpenVPN", power: 3, type: "self", displayRam: "Tunnel Only" },
+        { name: "LocalXpose", ram: 0.1, storage: "N/A", cpu: "Reverse Proxy", power: 4, type: "self", displayRam: "Tunnel Only" },
+        { name: "Tailscale", ram: 0.2, storage: "N/A", cpu: "P2P Mesh", power: 5, type: "self", displayRam: "Mesh Net" },
+        { name: "ZeroTier One", ram: 0.2, storage: "N/A", cpu: "Virtual Eth", power: 5, type: "self", displayRam: "Mesh Net" },
+        { name: "WireGuard Mesh", ram: 0.2, storage: "N/A", cpu: "Kernel VPN Mesh", power: 5, type: "self", displayRam: "Mesh Net" },
+        { name: "Radmin VPN", ram: 0.3, storage: "N/A", cpu: "Virtual LAN", power: 4, type: "self", displayRam: "Virtual LAN" },
+        { name: "Hamachi", ram: 0.3, storage: "N/A", cpu: "Virtual LAN", power: 2, type: "self", displayRam: "Virtual LAN" },
+        { name: "Nide (SELF HOSTING MOD)", ram: 999, storage: "Local", cpu: "User CPU", power: 4, type: "self", displayRam: "Your PC" },
+        { name: "Gnome (SELF HOSTING MOD)", ram: 999, storage: "Local", cpu: "User CPU", power: 4, type: "self", displayRam: "Your PC" },
+        { name: "Cloudflare Warp", ram: 0.1, storage: "N/A", cpu: "Tunnel", power: 5, type: "self", displayRam: "Tunnel" },
+        { name: "Bore (Tunnel Tool)", ram: 0.1, storage: "N/A", cpu: "Rust Tunnel", power: 5, type: "self", displayRam: "Tunnel" },
+        { name: "Frp (Fast Reverse Proxy)", ram: 0.2, storage: "N/A", cpu: "High Speed Proxy", power: 5, type: "self", displayRam: "Proxy" },
+        { name: "Chisel Tunnel", ram: 0.1, storage: "N/A", cpu: "TCP Tunnel", power: 4, type: "self", displayRam: "Tunnel Only" },
+        { name: "Rathole Tunnel", ram: 0.1, storage: "N/A", cpu: "Rust Reverse Proxy", power: 5, type: "self", displayRam: "Tunnel Only" },
+        { name: "Cloudflare Tunnel", ram: 0.1, storage: "N/A", cpu: "TCP Tunnel", power: 5, type: "self", displayRam: "Tunnel Only" },
+        { name: "Zrok", ram: 0.1, storage: "N/A", cpu: "P2P / TCP Tunnel", power: 4, type: "self", displayRam: "Tunnel Only" },
+        { name: "Packetriot", ram: 0.1, storage: "N/A", cpu: "Reverse Tunnel", power: 4, type: "self", displayRam: "Tunnel Only" },
+        { name: "Crafty Controller", ram: 999, storage: "Local", cpu: "User CPU", power: 5, type: "self", displayRam: "Your PC" },
+        { name: "Pterodactyl Panel", ram: 999, storage: "Local", cpu: "User CPU", power: 5, type: "self", displayRam: "Your PC" },
+        { name: "PufferPanel", ram: 999, storage: "Local", cpu: "User CPU", power: 4, type: "self", displayRam: "Your PC" },
+        { name: "LinuxGSM", ram: 999, storage: "Local", cpu: "User CPU", power: 4, type: "self", displayRam: "Your PC" },
+        { name: "Steam Bridge", ram: 999, storage: "Local", cpu: "User CPU", power: 5, type: "self", displayRam: "Your PC" },
+        { name: "PeerCraft", ram: 999, storage: "Local", cpu: "User CPU", power: 4, type: "self", displayRam: "Your PC" },
+        { name: "Velocity Proxy", ram: 0.5, storage: "Local", cpu: "Java Proxy Core", power: 5, type: "self", displayRam: "Proxy Tool" },
+        { name: "NetBird", ram: 0.2, storage: "N/A", cpu: "WireGuard Mesh", power: 5, type: "self", displayRam: "Mesh Net" },
+        { name: "SoftEther VPN", ram: 0.3, storage: "N/A", cpu: "Virtual Ethernet", power: 4, type: "self", displayRam: "Virtual LAN" },
+        { name: "Localtunnel", ram: 0.1, storage: "N/A", cpu: "Node.js Tunnel", power: 3, type: "self", displayRam: "Tunnel Only" },
+        { name: "Inlets", ram: 0.1, storage: "N/A", cpu: "TCP Reverse Proxy", power: 4, type: "self", displayRam: "Tunnel Only" },
+        { name: "PageKite", ram: 0.1, storage: "N/A", cpu: "Python Relay", power: 3, type: "self", displayRam: "Tunnel Only" },
+        { name: "SakuraFrp", ram: 0.1, storage: "N/A", cpu: "Frp-based Tunnel", power: 4, type: "self", displayRam: "Tunnel Only" },
+        { name: "Pangolin", ram: 0.2, storage: "N/A", cpu: "Self-hosted Tunnel Proxy", power: 4, type: "self", displayRam: "Proxy" }
+    ];
+
+    masterList.forEach(item => { if (!item.pricing) item.pricing = 'free'; });
+
+    const CRACKED_YES = [
+        "Aternos", "Minefort", "Oracle Cloud ARM", "Oracle Cloud AMD", "GCP Always Free Tier", "Github Codespaces", "Google Colab", "Server.pro",
+        "Playit.gg", "Pinggy", "Ngrok", "Portmap.io", "LocalXpose", "Tailscale", "ZeroTier One", "WireGuard Mesh", "Radmin VPN", "Hamachi",
+        "Cloudflare Warp", "Bore (Tunnel Tool)", "Frp (Fast Reverse Proxy)", "Chisel Tunnel", "Rathole Tunnel", "Cloudflare Tunnel", "Zrok",
+        "Packetriot", "Crafty Controller", "Pterodactyl Panel", "PufferPanel", "LinuxGSM", "Velocity Proxy", "NetBird", "SoftEther VPN",
+        "Localtunnel", "Inlets", "PageKite", "SakuraFrp", "Pangolin"
+    ];
+    const NO_247 = ["Aternos", "Minehut", "Minefort", "FalixNodes", "Github Codespaces", "Google Colab"];
+    const YES_247_FREE = ["Oracle Cloud ARM", "Oracle Cloud AMD", "GCP Always Free Tier"];
+
+    masterList.forEach(item => {
+        if (item.cracked === undefined) item.cracked = CRACKED_YES.includes(item.name) ? true : null;
+        if (item.always247 === undefined) {
+            if (item.pricing === 'paid') item.always247 = true;
+            else if (NO_247.includes(item.name)) item.always247 = false;
+            else if (YES_247_FREE.includes(item.name)) item.always247 = true;
+            else if (item.type === 'self') item.always247 = 'host';
+            else item.always247 = null;
+        }
+    });
+
+    const ICONS = {
+        search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+        tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+        filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+        sort: '<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>',
+        ram: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+        storage: '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
+        cpu: '<rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        unlock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+        list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+        check: '<polyline points="20 6 9 17 4 12"/>'
+    };
+
+    function icon(name) {
+        return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+    }
+
+    function hydrateIcons() {
+        document.querySelectorAll('i[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+    }
+
+    let currentFilter = 'all';
+    let currentPricing = 'all';
+    let currentSort = 'default';
+    let searchQuery = '';
+    const featureFilters = { cracked: false, always247: false };
+
+    function crackedTag(v) {
+        if (v === true) return '<span class="feat-tag feat-yes">' + icon('unlock') + ' Cracked: Yes</span>';
+        if (v === false) return '<span class="feat-tag feat-no">' + icon('unlock') + ' Cracked: No</span>';
+        return '';
+    }
+
+    function tag247(v) {
+        if (v === true) return '<span class="feat-tag feat-yes">' + icon('clock') + ' 24/7: Yes</span>';
+        if (v === false) return '<span class="feat-tag feat-no">' + icon('clock') + ' 24/7: No</span>';
+        if (v === 'host') return '<span class="feat-tag feat-host">' + icon('clock') + ' 24/7: Depends on your PC</span>';
+        return '';
+    }
+
+    function featureTags(item) {
+        const t = crackedTag(item.cracked) + tag247(item.always247);
+        return t ? '<div class="tag-row">' + t + '</div>' : '';
+    }
+
+    function plansBlock(item) {
+        if (!item.plans || !item.plans.length) return '';
+        const rows = item.plans.map(pl => `
+            <div class="plan-row">
+                <div>
+                    <div class="plan-name">${pl.n}</div>
+                    <div class="plan-desc">${pl.d}</div>
+                </div>
+                <div class="plan-price">${pl.p}</div>
+            </div>`).join('');
+        const note = item.planNote ? `<div class="plans-note">${item.planNote}</div>` : '';
+        return `<details class="plans"><summary>${icon('list')} Plans (${item.plans.length})</summary>${rows}${note}</details>`;
+    }
+
+    function render() {
+        const listContainer = document.getElementById("host-list");
+        const countEl = document.getElementById("result-count");
+        
+        let filtered = masterList.filter(item => {
+            const matchesType = currentFilter === 'all' || item.type === currentFilter;
+            const matchesPricing = currentPricing === 'all' || item.pricing === currentPricing;
+            const matchesCracked = !featureFilters.cracked || item.cracked === true;
+            const matches247 = !featureFilters.always247 || item.always247 === true;
+            const matchesSearch = item.name.toLowerCase().includes(searchQuery) || 
+                                  item.cpu.toLowerCase().includes(searchQuery) ||
+                                  (item.displayRam && item.displayRam.toLowerCase().includes(searchQuery));
+            return matchesType && matchesPricing && matchesCracked && matches247 && matchesSearch;
+        });
+
+        if (currentSort === 'ram-desc') {
+            filtered.sort((a, b) => b.ram - a.ram);
+        } else if (currentSort === 'ram-asc') {
+            filtered.sort((a, b) => a.ram - b.ram);
+        } else if (currentSort === 'name') {
+            filtered.sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        countEl.textContent = filtered.length + (filtered.length === 1 ? ' result' : ' results');
+
+        if (filtered.length === 0) {
+            listContainer.innerHTML = '<div class="empty-state"><p>No hosting services match your search criteria.</p></div>';
+            return;
+        }
+
+        listContainer.innerHTML = filtered.map(item => `
+            <div class="host-card">
+                <div>
+                    <div class="card-header">
+                        <h3 class="host-name">${item.name}</h3>
+                        <div class="badge-stack">
+                            <span class="type-badge ${item.pricing === 'paid' ? 'badge-paid' : 'badge-free'}">
+                                ${item.pricing === 'paid' ? 'Paid' : 'Free'}
+                            </span>
+                            <span class="type-badge ${item.type === 'web' ? 'badge-web' : 'badge-self'}">
+                                ${item.type === 'web' ? 'Web Host' : 'Tool / Cloud VM'}
+                            </span>
+                        </div>
+                    </div>
+
+                    ${featureTags(item)}
+
+                    <div class="specs-list">
+                        <div class="spec-item">
+                            <span class="spec-label">${icon('ram')} RAM</span>
+                            <span class="spec-value">${item.displayRam ? item.displayRam : item.ram + ' GB'}</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">${icon('storage')} Storage</span>
+                            <span class="spec-value">${item.storage}</span>
+                        </div>
+                    </div>
+
+                    ${plansBlock(item)}
+                </div>
+
+                <div class="cpu-box">
+                    ${icon('cpu')}
+                    <span class="cpu-text" title="${item.cpu}">${item.cpu}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterType(type, btnElement) {
+        currentFilter = type;
+        document.querySelectorAll('#categoryGroup .pill-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+        render();
+    }
+
+    function filterPricing(pricing, btnElement) {
+        currentPricing = pricing;
+        document.querySelectorAll('#pricingGroup .pill-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+        render();
+    }
+
+    function toggleFeature(key, btnElement) {
+        featureFilters[key] = !featureFilters[key];
+        btnElement.classList.toggle('active', featureFilters[key]);
+        render();
+    }
+
+    function sortData(criteria, btnElement) {
+        currentSort = criteria;
+        document.querySelectorAll('#sortGroup .pill-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+        render();
+    }
+
+    function handleSearch() {
+        searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+        render();
+    }
+
+    window.onload = () => { hydrateIcons(); render(); };
+    </script>
+</body>
+</html>
